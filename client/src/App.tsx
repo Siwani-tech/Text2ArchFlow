@@ -1,62 +1,63 @@
 import { useState } from "react";
+
 import {
-  ReactFlow,
-  Background,
-  Controls,
   useNodesState,
   useEdgesState,
   type Node,
   type Edge,
 } from "@xyflow/react";
 
+import "./App.css";
 
-import "@xyflow/react/dist/style.css";
-import "./App.css"; 
-import { SearchPanel } from "./components/SearchPanel";
+
+import type {
+  ArchitectureResponse,
+} from "./types/diagram";
+import { generateArchitecture } from "./services/diagramService";
+import { SearchPanel } from "./components/searchPanel/SearchPanel";
+import { Diagram } from "./components/Diagram/diagram";
+import { SidePanel } from "./components/SidePanel/SidePanel";
+import { mapEdges, mapNodes } from "./services/diagramMapper";
 
 function App() {
   const [query, setQuery] = useState("");
-  const [nodes, setNodes, onNodesChange] = useNodesState<Node>([]);
-  const [edges, setEdges, onEdgesChange] = useEdgesState<Edge>([]);
+
+  const [nodes, setNodes, onNodesChange] =
+    useNodesState<Node>([]);
+
+  const [edges, setEdges, onEdgesChange] =
+    useEdgesState<Edge>([]);
+
   const [loading, setLoading] = useState(false);
+  const [showPanel, setShowPanel] = useState(true);
+
+  const [data, setData] =
+    useState<ArchitectureResponse | null>(
+      null
+    );
 
   const generateDiagram = async () => {
     if (!query.trim()) return;
 
     setLoading(true);
+
     try {
-      const res = await fetch("http://localhost:8080/generate", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ query }),
-      });
+      const result = await generateArchitecture(query);
 
-      if (!res.ok) throw new Error("Server error handling architecture request");
-      const data = await res.json();
+      setData(result);
 
-      const formattedNodes = (data.diagram_nodes || []).map((node) => ({
-        id: node.id,
-        type: "default",
-        data: { label: node?.data?.label || "Node" },
-        position: node.position || {
-          x: Math.random() * 400 + 50,
-          y: Math.random() * 400 + 50,
-        },
-      }));
+      setNodes(
+        mapNodes(result.diagram_nodes || [])
+      );
 
-      const formattedEdges = (data.diagram_edges || []).map((edge) => ({
-        id: edge.id,
-        source: edge.source,
-        target: edge.target,
-        label: edge.label || "",
-      }));
-
-      setNodes(formattedNodes);
-      setEdges(formattedEdges);
-    } catch (err) {
-      console.error("Failed parsing canvas mapping:", err);
+      setEdges(
+        mapEdges(result.diagram_edges || [])
+      );
+    } catch (error) {
+      console.error(
+        "Failed to generate diagram",
+        error
+      );
     } finally {
       setLoading(false);
     }
@@ -64,22 +65,48 @@ function App() {
 
   return (
     <div className="app-container">
-      <SearchPanel 
-        query={query} 
-        setQuery={setQuery} 
-        onGenerate={generateDiagram} 
-        loading={loading} 
-      />
-      <ReactFlow
-        nodes={nodes}
-        edges={edges}
-        onNodesChange={onNodesChange}
-        onEdgesChange={onEdgesChange}
-        fitView
-      >
-        <Background color="#555" gap={18} />
-        <Controls />
-      </ReactFlow>
+  
+      {/* HEADER */}
+      <div className="top-bar">
+        <SearchPanel
+          query={query}
+          setQuery={setQuery}
+          onGenerate={generateDiagram}
+          loading={loading}
+        />
+  
+        <button
+          className="toggle-btn"
+          onClick={() => setShowPanel(!showPanel)}
+        >
+          {showPanel ? "Hide →" : "Show →"}
+        </button>
+      </div>
+  
+      {/* TITLE */}
+      {data?.title && (
+        <h2 className="title">{data.title}</h2>
+      )}
+  
+      {/* MAIN */}
+      <div className="main-layout">
+  
+        <div className={`diagram-container ${showPanel ? "" : "full"}`}>
+          <Diagram
+            nodes={nodes}
+            edges={edges}
+            onNodesChange={onNodesChange}
+            onEdgesChange={onEdgesChange}
+          />
+        </div>
+  
+        {showPanel && (
+          <div className="side-panel">
+            <SidePanel data={data} />
+          </div>
+        )}
+  
+      </div>
     </div>
   );
 }

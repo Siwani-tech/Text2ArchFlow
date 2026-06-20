@@ -9,7 +9,9 @@ import (
 )
 
 func CallGemini(prompt string) (string, error) {
+
 	apiKey := os.Getenv("API_KEY")
+
 	url := fmt.Sprintf(
 		"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=%s",
 		apiKey,
