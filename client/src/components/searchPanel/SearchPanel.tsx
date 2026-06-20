@@ -1,43 +1,33 @@
-import React from "react";
-
+import './searchPanel.css';
 interface SearchPanelProps {
   query: string;
-  setQuery: (val: string) => void;
+  setQuery: (value: string) => void;
   onGenerate: () => void;
   loading: boolean;
 }
 
-export const SearchPanel: React.FC<SearchPanelProps> = ({
+export function SearchPanel({
   query,
   setQuery,
   onGenerate,
   loading,
-}) => {
-  const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === "Enter") {
-      onGenerate();
-    }
-  };
-
+}: SearchPanelProps) {
   return (
     <div className="control-panel">
       <input
-        type="text"
+        className="search-input"
         placeholder="Design Netflix / Uber / WhatsApp..."
         value={query}
         onChange={(e) => setQuery(e.target.value)}
-        onKeyDown={handleKeyDown}
-        className="search-input"
-        disabled={loading}
       />
 
       <button
-        onClick={onGenerate}
         className="generate-btn"
-        disabled={loading || !query.trim()}
+        onClick={onGenerate}
+        disabled={loading}
       >
         {loading ? "Generating..." : "Generate"}
       </button>
     </div>
   );
-};
+}

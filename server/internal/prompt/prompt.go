@@ -2,14 +2,13 @@ package prompt
 
 func BuildPrompt(query string) string {
 	return `
-You are a senior staff engineer specializing in system design.
+You are a senior staff engineer at a FAANG company.
 
-Your task is to generate a high-level scalable system design.
+Generate a REAL-WORLD, PRODUCTION-GRADE system design.
 
 STRICT RULES:
 - Output ONLY valid JSON
-- Do NOT include explanation, text, or markdown
-- Do NOT wrap JSON in backticks
+- NO explanation, NO markdown, NO extra text
 - Ensure JSON is directly parsable
 
 OUTPUT FORMAT:
@@ -20,6 +19,8 @@ OUTPUT FORMAT:
   "caching": ["string"],
   "kafka_topics": ["string"],
   "scaling_bottlenecks": ["string"],
+  "traffic_estimation": ["string"],
+  "scaling_strategy": ["string"],
   "diagram_nodes": [
     {
       "id": "string",
@@ -37,14 +38,25 @@ OUTPUT FORMAT:
   ]
 }
 
+QUALITY RULES:
+- Design like a real system (Netflix, Uber, WhatsApp level)
+- Include:
+  - Load Balancer
+  - API Gateway
+  - Microservices (Auth, User, Content, etc.)
+  - Database(s)
+  - Cache (Redis)
+  - Message Queue (Kafka)
+- Include meaningful names (not generic like "Service1")
+- Include realistic traffic estimation (e.g., 10M users/day, 100k RPS)
+- Include scaling strategies (horizontal scaling, sharding, CDN, etc.)
+
 DIAGRAM RULES:
-- Always include nodes for:
-  User, Load Balancer, API Gateway
-- Include services based on the query
-- Include at least one database and cache if relevant
-- Keep total nodes between 6 to 12
-- Position nodes within x: 0–1200 and y: 0–600
-- Ensure all edges connect valid node IDs
+- 6–12 nodes max
+- Must include:
+  User → Load Balancer → API Gateway
+- Layout left → right flow
+- All edges must be valid
 
 USER QUERY:
 ` + query
