@@ -1,4 +1,4 @@
-# 🧠 AI System Design Generator
+# AI System Design Generator
 
 Generate scalable system design diagrams using AI.
 
@@ -25,7 +25,7 @@ npm run dev
 
 ## 📸 Demo
 ### 🔹 System Design Example
-![System Design](./public/assets/pic-1.png)
+![System Design](./client/public/assets/pic-1.png)
 
 ### 🔹 Another Example
-![Architecture](./public/assets/pic-2.png)
+![Architecture](./client/public/assets/pic-2.png)
